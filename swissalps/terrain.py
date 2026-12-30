@@ -116,7 +116,7 @@ def _paste(
     block = dst_dem[dr0:dr1, dx0:dx1]
     block[...] = src_dem[np.ix_(rn, cn)]
     rb = dst_rgb[dr0:dr1, dx0:dx1, :]
-    rb[...] = src_rgb[np.ix_(rn, cn), :]
+    rb[...] = src_rgb[np.ix_(rn, cn)]
 
 
 def load_slice_mosaic(b: SliceBounds, cache_dir: Path, log=print):
