@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Swiss Alps 1:1 - 4064-block Overworld height",
+    "min_format": [101, 1],
+    "max_format": [101, 1]
+  }
+}

@@ -1,0 +1,87 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/plan.py --estimate
+      - name: Build template with real 26.1.2 server
+        run: python scripts/bootstrap_template.py --work /tmp/template-work --out dist/world-template.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-template
+          path: dist/world-template.zip
+          retention-days: 2
+
+  slice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Build test slice s06-04 (covers spawn)
+        run: |
+          time python scripts/build_slice.py --sx 6 --sz 4 --work /tmp/swiss-work --dist dist --cache /tmp/swiss-cache
+      - name: Validate slice NBT
+        run: python scripts/validate_slice.py --zip dist/swiss-alps-s06-04.zip --sample 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-slice
+          path: dist/swiss-alps-s06-04.zip
+          retention-days: 2
+
+  smoke:
+    needs: [template, slice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: world-template
+          path: artifacts/template
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-slice
+          path: artifacts/slice
+      - name: Merge template + slice and boot real 26.1.2 server
+        run: |
+          python scripts/server_smoke.py \
+            --template-zip artifacts/template/world-template.zip \
+            --slice-zip artifacts/slice/swiss-alps-s06-04.zip \
+            --work /tmp/smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-log
+          path: smoke.log
+          retention-days: 2
