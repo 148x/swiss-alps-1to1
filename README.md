@@ -5,7 +5,7 @@ Jungfraujoch, Aletsch Glacier, Lauterbrunnen, Grindelwald, Finsteraarhorn),
 built entirely in GitHub Actions from swisstopo open data.
 
 - **Target:** Minecraft Java **26.1.2** (DataVersion 4790, data pack format 101.1, Java 25)
-- **Scale:** 1 block = 1 metre horizontally. Core map **50,000 × 40,000 blocks**, padded to whole regions **50,176 × 40,960**.
+- **Scale:** 1 block = 1 metre horizontally. Core map **50,000 × 40,000 blocks**, padded to whole regions **50,176 × 40,448**.
 - **World height:** 4064 blocks (`min_y = -2032`, top `y = 2031`) via a world datapack overriding `minecraft:overworld`.
 - **Vertical:** `scale` mode — 0 m = `y=-2032`, Finsteraarhorn 4274 m → `y=2031` (factor 0.95063). Set `SWISS_VERTICAL_MODE=clamp` for strict 1 m vertical with summits clipped.
 - **Data:** swisstopo `ch.swisstopo.swissalti3d` 2 m DEM + `ch.swisstopo.swissimage-dop10` 2 m orthophoto (CC0 / open government data).
